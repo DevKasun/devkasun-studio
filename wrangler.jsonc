@@ -5,10 +5,16 @@
   "compatibility_flags": ["nodejs_compat"],
   "main": "@tanstack/react-start/server-entry",
   "observability": { "enabled": true },
-  // Non-secret settings for the contact form. RESEND_API_KEY is a secret:
-  // set it with `pnpm wrangler secret put RESEND_API_KEY`, never here.
+  // Contact form delivery through Cloudflare Email Routing (no external service).
+  // CONTACT_TO must be a verified destination address in Email Routing.
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": ["website@devkasun.com"]
+    }
+  ],
   "vars": {
-    "RESEND_FROM": "DevKasun Studio <website@devkasun.com>",
+    "CONTACT_FROM": "website@devkasun.com",
     "CONTACT_TO": "contact@devkasun.com"
   }
 }

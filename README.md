@@ -12,7 +12,7 @@ cp .env.example .env
 pnpm dev
 ```
 
-Open the local URL printed by Vite. The portfolio and direct email link work immediately. Add the Resend settings below to enable form delivery.
+Open the local URL printed by Vite. The portfolio and direct email link work immediately. See Enquiry delivery below for how the form sends email.
 
 ## Content and links
 
@@ -32,19 +32,22 @@ The footer meadow uses lightweight Canvas 2D. Its rooted tufts, seed heads and l
 
 ## Enquiry delivery
 
-Set secrets in the hosting environment or an untracked **.env** file and restart the server. Vite dev also needs server environment variables loaded. The dev command loads the local .env file.
+The form sends email through Cloudflare Email Routing's `send_email` binding (`EMAIL` in **wrangler.jsonc**). No external email service or API key is needed.
 
-| Variable | Purpose |
+One-time setup in the Cloudflare dashboard for **devkasun.com**:
+
+1. Enable **Email → Email Routing** and add its DNS records.
+2. Add your real inbox under **Destination addresses** and confirm the verification email.
+3. Create the custom address **contact@devkasun.com** and route it to that inbox.
+
+| Setting (wrangler.jsonc `vars`) | Purpose |
 | --- | --- |
-| RESEND_API_KEY | Resend API key with email sending permission |
-| RESEND_FROM | Sender address on a domain verified in Resend |
-| CONTACT_TO | Optional destination override. Defaults to site.email |
-| TRUST_PROXY | Default false. Enable only when a trusted reverse proxy overwrites X-Forwarded-For and direct access to the application server is blocked |
-| PORT | Production HTTP port, default 3000 |
+| CONTACT_FROM | Sender on devkasun.com. Must also be listed in `allowed_sender_addresses` |
+| CONTACT_TO | Recipient. Must be accepted by Email Routing; if sending fails with a recipient error, set it to the verified destination inbox |
 
-The server validates every submission with Zod, filters a hidden honeypot and admits up to four delivery attempts per peer per 15 minutes. The in-memory limiter fits a single Node process. For multiple instances, move the counters to shared storage or enforce an equivalent limit at the proxy. Development requests without a socket identity share one counter.
+The server validates every submission with Zod, filters a hidden honeypot and admits up to four delivery attempts per visitor IP (`cf-connecting-ip`) per 15 minutes. The limiter is in memory, so it applies per Worker isolate.
 
-The email is sent as plain text, with the visitor's address in Reply-To. The browser displays success after provider acceptance. Missing credentials and provider errors preserve the draft and display a direct email option. Test delivery with a configured sender and a destination you control.
+The email is sent as plain text, with the visitor's address in Reply-To. Send errors are logged with their Cloudflare error code (see **Workers → Logs**) and the browser keeps the draft and offers a direct email link. In `pnpm dev` the binding is simulated: the message is logged and saved locally instead of sent.
 
 ## Production
 
