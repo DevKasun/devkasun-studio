@@ -33,11 +33,21 @@ export const sendEnquiry = createServerFn({ method: 'POST' })
     const proxy =
       process.env.TRUST_PROXY === 'true' &&
       getRequestHeader('x-forwarded-for')?.split(',')[0]?.trim()
-    if (!admit(proxy || getRequestHeader('x-studio-peer') || 'local'))
+    // On Cloudflare Workers, cf-connecting-ip is set by the edge and cannot be
+    // spoofed by the client; x-studio-peer comes from the Node adapter.
+    const peer =
+      proxy ||
+      getRequestHeader('cf-connecting-ip') ||
+      getRequestHeader('x-studio-peer') ||
+      'local'
+    if (!admit(peer))
       return 'limited'
     const token = process.env.RESEND_API_KEY,
       sender = process.env.RESEND_FROM
-    if (!token || !sender) return 'failed'
+    if (!token || !sender) {
+      console.error('Contact form: RESEND_API_KEY or RESEND_FROM is not set')
+      return 'failed'
+    }
     const text = [
       `${site.contact.name}: ${data.name}`,
       `${site.contact.email}: ${data.email}`,
@@ -67,8 +77,14 @@ export const sendEnquiry = createServerFn({ method: 'POST' })
           text,
         }),
       })
+      if (!response.ok)
+        console.error(
+          `Contact form: Resend responded ${response.status}`,
+          await response.text().catch(() => ''),
+        )
       return response.ok ? 'sent' : 'failed'
-    } catch {
+    } catch (error) {
+      console.error('Contact form: Resend request failed', error)
       return 'failed'
     }
   })
