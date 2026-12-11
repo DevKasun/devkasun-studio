@@ -6,7 +6,7 @@ export const site = {
   brand: 'DevKasun',
   studio: 'Studio',
   owner: 'Kasun Lakshitha',
-  email: 'hello@devkasun.com',
+  email: 'contact@devkasun.com',
   url: 'https://devkasun.com',
   home: '/',
   privacyPath: '/privacy',
