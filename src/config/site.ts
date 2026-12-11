@@ -221,7 +221,7 @@ export const site = {
       title: 'Privacy',
       paragraphs: [
         'When you send an enquiry, the studio uses your name, email address and project details to reply and discuss the work.',
-        'The form sends your message by email to the studio inbox through Cloudflare, which hosts this website. A short-lived request counter helps limit automated submissions. The website does not set advertising cookies.',
+        'The form sends your message through Resend to the studio inbox. A short-lived request counter helps limit automated submissions. The website does not set advertising cookies.',
         'Email the studio to ask about a previous enquiry or request removal of your message.',
       ],
     },
